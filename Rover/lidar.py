@@ -15,14 +15,16 @@ xshut = [
 for shutdown_pin in xshut:
     # Set the shutdown pins to output, and pull them low, shutting down the sensor.
     shutdown_pin.switch_to_output(value=False)
+time.sleep(0.020) # Allow sensors to reset completely
 # All VL53L1X sensors are now off.
-
 
 sensors = []
 # Change the address of the additional VL53L1X sensors.
 for pin_number, shutdown_pin in enumerate(xshut):
     # Turn on one VL53L1X sensor
     shutdown_pin.value = True
+    # Allow sensor to boot
+    time.sleep(0.020)
     # Instantiate the VL53L1X I2C object and insert it into the list.
     # This also performs VL53L1X hardware check.
     sensor = adafruit_vl53l1x.VL53L1X(i2c_stemma)
@@ -30,7 +32,7 @@ for pin_number, shutdown_pin in enumerate(xshut):
     # This ensures no address change on one sensor board, specifically the last one in the series.
     if pin_number < len(xshut) - 1:
         # The default address is 0x29. Update it to an address that is not already in use.
-        sensor.set_address(pin_number + 0x30)
+        sensor.set_address(pin_number + 0x2a)
 
 # Print the various sensor I2C addresses to the serial console.
 #if i2c_stemma.try_lock():
