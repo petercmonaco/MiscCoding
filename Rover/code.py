@@ -32,8 +32,8 @@ def execute_cmd(cmd):
         orientation = "Parked flat." if is_parked_flat() else f"Hdg: {current_heading():.1f}."
         [d1, d2] = get_distances()
         send_message(orientation, f"{d1}mm up, {d2}mm over")
-    elif cmd == 'collect_lidar':
-        collect_timings(send_message)
+    elif cmd == 'lidar_stats':
+        collect_timings(wlog)
     elif cmd == 'dump_learners':
         dump_learners()
     else:
