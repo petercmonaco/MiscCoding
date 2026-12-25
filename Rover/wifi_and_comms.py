@@ -67,13 +67,15 @@ async def handle_websocket_requests():
 
         await async_sleep(0)
 
-def send_message(msg):
+def send_message(*args):
     global websocket
     if websocket is not None:
+        msg = " ".join(str(arg) for arg in args)
         websocket.send_message(msg, fail_silently=True)
 
-def wlog(msg: str):
+def wlog(*args):
     if websocket is not None:
+        msg = " ".join(str(arg) for arg in args)
         # Just show seconds and milliseconds since arbitrary start time
         total = int(time.monotonic_ns() / 1000000) % 100000
         ms = total % 1000 # last 3 digits

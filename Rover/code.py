@@ -4,7 +4,7 @@
 
 from driving import driving_stop, handle_driving_cmd, loop_driving, loop_replan, upover_to_xy
 from imu import current_heading, is_parked_flat
-from lidar import loop_read_lidar, get_distances
+from lidar import loop_read_lidar, get_distances, collect_timings
 from asyncio import create_task, gather, run
 from asyncio import sleep as async_sleep
 from display import display_cmd, display_battery, display_distances, display_heading, display_xy
@@ -29,17 +29,11 @@ def execute_cmd(cmd):
     elif cmd == 'status':
         send_message(f"Battery: {bm.cell_percent:.1f}%")
     elif cmd == 'pos':
-        resp = "Parked flat. " if is_parked_flat() else f"Hdg: {current_heading():.1f}. "
+        orientation = "Parked flat." if is_parked_flat() else f"Hdg: {current_heading():.1f}."
         [d1, d2] = get_distances()
-        resp += f" {d1}mm up, {d2}mm over"
-        send_message(resp)
+        send_message(orientation, f"{d1}mm up, {d2}mm over")
     elif cmd == 'collect_lidar':
-        pass
-        #(dvals1, dvals2) = collect_timings()
-        #send_message(f"Up: Collected {len(dvals1)} distance readings")
-        #send_message(",".join([str(d) for d in dvals1]))
-        #send_message(f"Over: Collected {len(dvals2)} distance readings")
-        #send_message(",".join([str(d) for d in dvals2]))
+        collect_timings(send_message)
     elif cmd == 'dump_learners':
         dump_learners()
     else:
@@ -49,7 +43,7 @@ def execute_cmd(cmd):
                 if msg:
                     send_message(msg)
                 return
-        send_message("Unknown command: " + cmd)
+        send_message("Unknown command:", cmd)
 
 set_command_handler(execute_cmd)
 

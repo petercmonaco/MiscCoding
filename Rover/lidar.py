@@ -48,7 +48,28 @@ for s in sensors:
 
 last_dist = [None] * len(sensors)
 
-"""def collect_timings():
+def median(data):
+    sorted_data = sorted(data)
+    n = len(sorted_data)
+    mid = n // 2
+    
+    # Return the middle element for odd lengths, or the average of the two middle elements for even lengths
+    if n % 2 == 1:
+        return sorted_data[mid]
+    else:
+        return (sorted_data[mid - 1] + sorted_data[mid]) / 2
+
+def print_stats_on_array(logger, orig_array):
+    a = [v for v in orig_array if v]
+    logger("Collected", len(a), "non-None samples in 2 seconds")
+    if (len(a) == 0):
+        return
+    ave = sum(a)/len(a)
+    med = median(a)
+    logger(f"Min: {min(a)}, Max: {max(a)}, Ave: {ave}, Median: {med}")
+    logger(f"First sample ({a[0]}) differs from long term median by {(10*abs(med-a[0])):.1f}mm")
+
+def collect_timings(logger):
     global sensors
     dvals1 = []
     dvals2 = []
@@ -61,10 +82,13 @@ last_dist = [None] * len(sensors)
             dvals2.append(sensors[1].distance)
             sensors[1].clear_interrupt()
         time.sleep(0.001)
-        if time.monotonic() - start_time > 5.0:
+        if time.monotonic() - start_time > 2.0:
             break
 
-    return (dvals1, dvals2)"""
+    logger("Up:")
+    print_stats_on_array(logger, dvals1)
+    logger("Over:")
+    print_stats_on_array(logger, dvals2)
 
 async def loop_read_lidar():
     global sensors, last_dist
