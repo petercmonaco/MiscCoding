@@ -12,26 +12,31 @@
         .sent { color: blue; }
         .received { color: green; }
         .status { color: gray; font-size: 0.8em; }
+        .header { display: flex; align-items: center; gap: 8px; margin-bottom: 21px; }
+        .header h1 { margin: 0 16px 0 0; }
+        h1.disconnected { color: #aaa; }
+        /* visibility (not display) keeps the note's space, so the buttons don't shift */
+        .disconnected-note { visibility: hidden; font-size: 0.5em; font-weight: normal; }
+        h1.disconnected .disconnected-note { visibility: visible; }
         .container { display: flex;}
         .div-one, .div-two { flex: 1; padding: 10px;}
         table { font-size: 12px; color: grey; border: 1px solid gray; border-collapse: collapse; }
         th, td { border: 1px solid gray; padding-top: 0px; padding-bottom: 0px; padding-left: 10px; padding-right: 10px; }
-        .div-one { margin-right: 10px; }
+        .div-one { margin-right: 10px; padding-left: 0; }
+        .div-two { padding-right: 0; }
     </style>
 </head>
 <body>
-    <h1>Whiteboard Rover</h1>
+    <div class="header">
+        <h1 id="title" class="disconnected">Whiteboard Rover<span class="disconnected-note"> (disconnected)</span></h1>
+        <button id="connectButton">Connect</button>
+        <button id="disconnectButton" disabled>Disconnect</button>
+        <input type="text" id="wsUrl" value="ws://IPADDR:5000/connect-websocket" placeholder="WebSocket URL" size="40" aria-label="WebSocket URL">
+    </div>
+
     <div class="container">
         <div class="div-one">
-            <b style="font-size: 24px;">Messaging Interface</b><br><br>
-            <div>
-                <label for="wsUrl">WebSocket URL:</label>
-                <input type="text" id="wsUrl" value="ws://IPADDR:5000/connect-websocket" size="40">
-                <button id="connectButton">Connect</button>
-                <button id="disconnectButton" disabled>Disconnect</button>
-            </div>
-            <p class="status">Status: <span id="connectionStatus">Closed</span></p>
-
+            <b style="font-size: 18px;">Messaging</b><br><br>
             <div id="msglog"></div>
 
             <form id="messageForm">
@@ -59,7 +64,7 @@
             </table>
         </div>
         <div class="div-two">
-            <b style="font-size: 24px;">Wireless Logging Output</b><br><br>
+            <b style="font-size: 18px;">Wireless Logging Output</b><br><br>
             <textarea id="wlog_area"></textarea><br>
             <button onclick="appendWlog('Test line added')">Append New Line</button>
             <button onclick="clearWlog()">Clear Log</button>
@@ -74,7 +79,7 @@
         const sendButton = document.getElementById('sendButton');
         const connectButton = document.getElementById('connectButton');
         const disconnectButton = document.getElementById('disconnectButton');
-        const statusSpan = document.getElementById('connectionStatus');
+        const title = document.getElementById('title');
         const wsUrlInput = document.getElementById('wsUrl');
         let socket;
         let wlog_paused = false;
@@ -126,7 +131,7 @@
             socket = new WebSocket(url);
 
             socket.onopen = (event) => {
-                statusSpan.textContent = 'Connected';
+                title.classList.remove('disconnected');
                 connectButton.disabled = true;
                 disconnectButton.disabled = false;
                 sendButton.disabled = false;
@@ -142,7 +147,7 @@
             };
 
             socket.onclose = (event) => {
-                statusSpan.textContent = 'Closed';
+                title.classList.add('disconnected');
                 connectButton.disabled = false;
                 disconnectButton.disabled = true;
                 sendButton.disabled = true;
