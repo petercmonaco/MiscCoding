@@ -1,6 +1,7 @@
 import board
 import terminalio
 import displayio
+import vectorio
 from adafruit_display_text import label
 
 # First set some parameters used for shapes and text
@@ -17,10 +18,9 @@ splash = displayio.Group()
 display.root_group = splash
 
 def make_solid_rect(w, h, pos_x, pos_y, color):
-    color_bitmap = displayio.Bitmap(w, h, 1)
     color_palette = displayio.Palette(1)
     color_palette[0] = color
-    return displayio.TileGrid(color_bitmap, pixel_shader=color_palette, x=pos_x, y=pos_y)
+    return vectorio.Rectangle(pixel_shader=color_palette, width=w, height=h, x=pos_x, y=pos_y)
 
 splash.append(make_solid_rect(display.width, display.height, 0, 0, BACKGROUND_COLOR))
 # Draw a smaller inner rectangle
