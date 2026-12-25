@@ -16,23 +16,15 @@ display = board.DISPLAY
 splash = displayio.Group()
 display.root_group = splash
 
-color_bitmap = displayio.Bitmap(display.width, display.height, 1)
-color_palette = displayio.Palette(1)
-color_palette[0] = BACKGROUND_COLOR
+def make_solid_rect(w, h, pos_x, pos_y, color):
+    color_bitmap = displayio.Bitmap(w, h, 1)
+    color_palette = displayio.Palette(1)
+    color_palette[0] = color
+    return displayio.TileGrid(color_bitmap, pixel_shader=color_palette, x=pos_x, y=pos_y)
 
-bg_sprite = displayio.TileGrid(color_bitmap, pixel_shader=color_palette, x=0, y=0)
-splash.append(bg_sprite)
-
+splash.append(make_solid_rect(display.width, display.height, 0, 0, BACKGROUND_COLOR))
 # Draw a smaller inner rectangle
-inner_bitmap = displayio.Bitmap(
-    display.width - BORDER * 2, display.height - BORDER * 2, 1
-)
-inner_palette = displayio.Palette(1)
-inner_palette[0] = FOREGROUND_COLOR
-inner_sprite = displayio.TileGrid(
-    inner_bitmap, pixel_shader=inner_palette, x=BORDER, y=BORDER
-)
-splash.append(inner_sprite)
+splash.append(make_solid_rect(display.width - BORDER * 2, display.height - BORDER * 2, BORDER, BORDER, FOREGROUND_COLOR))
 
 last_text = [
     "Cmd: Waiting...",

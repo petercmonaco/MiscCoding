@@ -54,7 +54,9 @@ async def loop_update_display():
         display_heading(f"{current_heading():.1f}")
         d = get_distances()
         display_distances(d)
-        xy = upover_to_xy(d[0], d[1])
+        # Readings are None until each lidar unit has reported at least once
+        have_both = d is not None and len(d) == 2 and None not in d
+        xy = upover_to_xy(d[0], d[1]) if have_both else None
         display_xy(xy)
 
 async def main():
